@@ -29,6 +29,7 @@ namespace Alaca.Core.Input
         public event Action OnArmToggled;
         public event Action OnOsdToggled;
         public event Action OnResetRequested;
+        public event Action OnWeatherCycled;
 
         private InputAction _throttleAction;
         private InputAction _yawAction;
@@ -41,6 +42,7 @@ namespace Alaca.Core.Input
         private InputAction _armToggleAction;
         private InputAction _osdToggleAction;
         private InputAction _resetAction;
+        private InputAction _weatherCycleAction;
 
         private bool _isBound;
 
@@ -73,6 +75,7 @@ namespace Alaca.Core.Input
                 _armToggleAction = flightMap.FindAction("ToggleArm");
                 _osdToggleAction = flightMap.FindAction("ToggleOSD");
                 _resetAction = flightMap.FindAction("ResetDrone");
+                _weatherCycleAction = flightMap.FindAction("CycleWeather");
 
                 BindCallbacks();
                 _isBound = true;
@@ -141,6 +144,7 @@ namespace Alaca.Core.Input
             if (_armToggleAction != null) _armToggleAction.performed += HandleArmToggle;
             if (_osdToggleAction != null) _osdToggleAction.performed += HandleOsdToggle;
             if (_resetAction != null) _resetAction.performed += HandleReset;
+            if (_weatherCycleAction != null) _weatherCycleAction.performed += HandleWeatherCycle;
         }
 
         private void UnbindCallbacks()
@@ -152,6 +156,7 @@ namespace Alaca.Core.Input
             if (_armToggleAction != null) _armToggleAction.performed -= HandleArmToggle;
             if (_osdToggleAction != null) _osdToggleAction.performed -= HandleOsdToggle;
             if (_resetAction != null) _resetAction.performed -= HandleReset;
+            if (_weatherCycleAction != null) _weatherCycleAction.performed -= HandleWeatherCycle;
         }
 
         private void HandleAcro(InputAction.CallbackContext _) => OnFlightModeSelected?.Invoke(FlightMode.Acro);
@@ -161,5 +166,6 @@ namespace Alaca.Core.Input
         private void HandleArmToggle(InputAction.CallbackContext _) => OnArmToggled?.Invoke();
         private void HandleOsdToggle(InputAction.CallbackContext _) => OnOsdToggled?.Invoke();
         private void HandleReset(InputAction.CallbackContext _) => OnResetRequested?.Invoke();
+        private void HandleWeatherCycle(InputAction.CallbackContext _) => OnWeatherCycled?.Invoke();
     }
 }

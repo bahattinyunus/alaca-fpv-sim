@@ -1,0 +1,27 @@
+{
+  "name": "Alaca.Tests.EditMode",
+  "rootNamespace": "Alaca.Tests.EditMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "Alaca.Core",
+    "Alaca.FlightPhysics",
+    "Alaca.SensorsAndHUD",
+    "Alaca.TacticalAI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -14,6 +14,7 @@ namespace Alaca.SensorsAndHUD.UI
         [Header("Event Channels")]
         [SerializeField] private FlightTelemetryChannelSO telemetryChannel;
         [SerializeField] private CameraModeChannelSO cameraModeChannel;
+        [SerializeField] private EnvironmentStateChannelSO environmentChannel;
         [SerializeField] private InputReaderSO inputReader;
 
         [Header("OSD Root")]
@@ -28,6 +29,7 @@ namespace Alaca.SensorsAndHUD.UI
         [SerializeField] private TMP_Text rssiLqText;
         [SerializeField] private TMP_Text flightModeText;
         [SerializeField] private TMP_Text sensorModeText;
+        [SerializeField] private TMP_Text weatherText;
         [SerializeField] private TMP_Text warningBannerText;
 
         [Header("Artificial Horizon Tuning")]
@@ -47,6 +49,11 @@ namespace Alaca.SensorsAndHUD.UI
                 cameraModeChannel.OnEventRaised += HandleCameraMode;
             }
 
+            if (environmentChannel != null)
+            {
+                environmentChannel.OnEventRaised += HandleEnvironmentState;
+            }
+
             if (inputReader != null)
             {
                 inputReader.OnOsdToggled += ToggleOsdVisibility;
@@ -63,6 +70,11 @@ namespace Alaca.SensorsAndHUD.UI
             if (cameraModeChannel != null)
             {
                 cameraModeChannel.OnEventRaised -= HandleCameraMode;
+            }
+
+            if (environmentChannel != null)
+            {
+                environmentChannel.OnEventRaised -= HandleEnvironmentState;
             }
 
             if (inputReader != null)
@@ -135,6 +147,14 @@ namespace Alaca.SensorsAndHUD.UI
                 CameraSensorMode.NightVision => "CAM: NVG-GEN3",
                 _ => "CAM: EO"
             };
+        }
+
+        private void HandleEnvironmentState(EnvironmentStateData env)
+        {
+            if (weatherText == null) return;
+            float windSpeed = env.BaseWindVelocityMps.magnitude;
+            string opsTag = env.IsNightOperation ? "NIGHT OPS" : env.Preset.ToString().ToUpperInvariant();
+            weatherText.text = $"WX: {opsTag} | WIND {windSpeed:F1} m/s";
         }
 
         private void UpdateArtificialHorizon(Vector3 euler)

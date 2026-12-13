@@ -1,0 +1,27 @@
+{
+  "name": "Alaca.Editor",
+  "rootNamespace": "Alaca.Editor",
+  "references": [
+    "Alaca.Core",
+    "Alaca.FlightPhysics",
+    "Alaca.SensorsAndHUD",
+    "Alaca.TacticalAI",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.Editor",
+    "Unity.TextMeshPro",
+    "Unity.AI.Navigation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

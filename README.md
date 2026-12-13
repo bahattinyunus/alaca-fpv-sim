@@ -1,4 +1,4 @@
-﻿# 🦅 ALACA-FPV: Taktiksel FPV İHA & Elektronik Harp Simülasyonu
+# 🦅 ALACA-FPV: Taktiksel FPV İHA & Elektronik Harp Simülasyonu
 
 ![Unity 6 LTS](https://img.shields.io/badge/Unity-6000.0.x%20LTS-000000?logo=unity&logoColor=white)
 ![Render Pipeline](https://img.shields.io/badge/Pipeline-URP-blue)
@@ -81,6 +81,11 @@ alaca-fpv-sim/
 │   │   │   ├── StateMachines/      # AIStateMachine, PatrolState, EvadeState, EngageState, ConvoyVehicleAI
 │   │   │   ├── EW/                 # JammerEmitter, RadarSensor
 │   │   │   └── Combat/             # WarheadController
+│   │   ├── Models/                 # 3D OBJ varlıkları (ALACA-5X gövde, pervane, zırhlı APC, Jammer, sığınak)
+│   │   ├── Textures/               # Prosedürel PBR albedo dokuları (karbon, kamuflaj, arazi, asfalt, helipad)
+│   │   ├── Audio/                  # FPV motor, EW analog parazit, harp başlığı patlama ve düşük batarya WAV sesleri
+│   │   ├── Editor/                 # Tek tıkla sahne/URP/prefab/NavMesh kuran AlacaProjectBuilder
+│   │   ├── Tests/                  # EditMode NUnit birim testleri (PID, Mikser, Batarya, Rüzgar, EW, Hasar)
 │   │   ├── ScriptableObjects/      # Drone profilleri, PID presetleri, olay kanalı assetleri
 │   │   ├── Prefabs/                # Modüler drone, hedef araç ve jammer prefabları
 │   │   └── Scenes/                 # Test poligonu ve operasyon sahneleri
@@ -111,7 +116,7 @@ alaca-fpv-sim/
    ```
 2. **Unity Hub** uygulamasını açın ve **Add project from disk** seçeneği ile klonladığınız klasörü seçin.
 3. Unity Editor ilk açılışta `Packages/manifest.json` içerisindeki **URP**, **New Input System** ve **AI Navigation** paketlerini otomatik olarak indirecektir.
-4. `Assets/_Project/Scenes/` altında test sahnenizi açın (veya `Docs/ARCHITECTURE.md` kurulum rehberiyle prefabları sahneye yerleştirin) ve **Play** butonuna basın.
+4. Unity Editor açıldığında üst menüden **Alaca > Build Complete Project (Assets + Prefabs + Scene)** seçeneğine tıklayarak tüm `ScriptableObject`, URP Renderer Feature, materyal, prefab, NavMesh ve `Assets/_Project/Scenes/Main_TacticalRange.unity` sahnesini tek tıkla oluşturun ve **Play** butonuna basın.
 
 ---
 
@@ -130,6 +135,7 @@ Gerçek FPV kumandalarınızı USB üzerinden bağlayarak doğrudan **Mode 2** s
 | **Arm / Disarm** | Arm Switch | `Space` | Motorları aktif eder veya acil durdurur |
 | **OSD Bilgilerini Gizle** | Aux 3 Switch | `H` | Ekrandaki telemetri katmanını açar/kapatır |
 | **Hızlı Sıfırlama (Reset)** | Momentary Button | `R` | Drone'u başlangıç noktasına konumlandırır |
+| **Hava Durumu / Gece Ops** | Aux 4 Switch | `F` | ClearDay / OvercastWindy / HeavyFog / NightOps / Storm geçişi |
 
 ---
 
@@ -149,8 +155,8 @@ Uçuş testleri ve PID ayarlamaları sırasında analiz yapılabilmesi için sim
 - [x] **Faz 2 — Uçuş Fiziği Çekirdeği:** 6-DOF quadcopter fiziğinin `Alaca.FlightPhysics` altına kurulması, PID kontrol döngüleri (Acro/Angle/Horizon), motor mikseri ve batarya/aerodinamik simülasyonu.
 - [x] **Faz 3 — Sensör ve EW Shaderları:** URP `ScriptableRendererFeature` olarak Termal (FLIR White-Hot/Black-Hot), NVG ve EW analog parazit shader'ları ile dinamik OSD katmanının eklenmesi.
 - [x] **Faz 4 — Taktiksel AI & EW Sistemleri:** NavMesh konvoy durum makinesi (`Patrol`/`Evade`/`Engage`), Jammer vericisi, RCS/LoS tabanlı radar sensörü ve harp başlığı hasar modelinin yazılması.
-- [ ] **Faz 5 — Sahne, Prefab & 3D Varlık Entegrasyonu:** Unity Editor içinde `Main_TacticalRange.unity` sahnesinin, 3D drone/araç modellerinin ve üçüncü taraf paketlerin bağlanması.
-- [ ] **Faz 6 — Rüzgar Tüneli & Hava Durumu:** Dinamik rüzgar katmanları, sis ve gece operasyon senaryolarının eklenmesi.
+- [x] **Faz 5 — Sahne, Prefab & 3D Varlık Entegrasyonu:** `Alaca.Editor` altında tek tıkla URP pipeline, `SensorPostProcessFeature`, 3 drone profili/PID preset'i, prefablar, NavMesh ve `Main_TacticalRange.unity` sahnesini kuran `AlacaProjectBuilder` ve EditMode birim testlerinin eklenmesi.
+- [x] **Faz 6 — Rüzgar Tüneli & Hava Durumu:** `IWindField`, `EnvironmentRegistry`, irtifa katmanlı `WindZoneField`, dinamik sis/gece operasyonu yöneten `WeatherOperationsController`, aerodinamik rüzgar/türbülans entegrasyonu ve OSD hava durumu göstergesinin eklenmesi.
 
 ---
 
@@ -169,8 +175,6 @@ Detaylı mimari rehber ve ajan kuralları için [Docs/ARCHITECTURE.md](Docs/ARCH
 ## 📄 Lisans
 
 Bu proje **MIT Lisansı** ile lisanslanmıştır. Detaylar için [LICENSE](LICENSE) dosyasına göz atabilirsiniz. Projede kullanılan üçüncü taraf açık kaynak bileşenlerin orijinal lisansları ilgili `Assets/ThirdParty/` klasörlerinde korunmaktadır.
-
----
 
 <!-- ARAT-DYNAMICS-BRAND -->
 <div align="center">

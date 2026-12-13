@@ -9,11 +9,12 @@ namespace Alaca.FlightPhysics.Propulsion
     public class Aerodynamics
     {
         /// <summary>
-        /// Drone'un yerel eksenlerine göre kuadratik hava direnci kuvveti (Newton).
+        /// Drone'un yerel eksenlerine göre bağıl hava hızı (dünya hızı - rüzgar) üzerinden kuadratik hava direnci kuvveti (Newton).
         /// </summary>
-        public Vector3 ComputeDragForce(Transform body, Vector3 worldVelocity, DroneProfileSO profile)
+        public Vector3 ComputeDragForce(Transform body, Vector3 worldVelocity, DroneProfileSO profile, Vector3 windVelocity = default)
         {
-            Vector3 localVel = body.InverseTransformDirection(worldVelocity);
+            Vector3 relativeAirVelocity = worldVelocity - windVelocity;
+            Vector3 localVel = body.InverseTransformDirection(relativeAirVelocity);
             Vector3 coeffs = profile.LinearDragCoefficients;
 
             Vector3 localDrag = new Vector3(
@@ -22,6 +23,24 @@ namespace Alaca.FlightPhysics.Propulsion
                 -Mathf.Sign(localVel.z) * localVel.z * localVel.z * coeffs.z);
 
             return body.TransformDirection(localDrag);
+        }
+
+        /// <summary>
+        /// Rüzgar hamleleri ve yanal kesme akımının gövde üzerinde oluşturduğu aerodinamik türbülans torku.
+        /// </summary>
+        public Vector3 ComputeWindTurbulenceTorque(Vector3 windVelocity, DroneProfileSO profile, float time)
+        {
+            float windSpeed = windVelocity.magnitude;
+            if (windSpeed < 0.5f)
+            {
+                return Vector3.zero;
+            }
+
+            float scale = Mathf.Clamp01(windSpeed / 18f) * profile.ArmLengthMeters * 0.45f;
+            float nX = (Mathf.PerlinNoise(time * 9.5f, 2.1f) - 0.5f) * 2f;
+            float nY = (Mathf.PerlinNoise(5.3f, time * 7.2f) - 0.5f) * 1.2f;
+            float nZ = (Mathf.PerlinNoise(time * 9.5f + 11.4f, 8.7f) - 0.5f) * 2f;
+            return new Vector3(nX, nY, nZ) * scale;
         }
 
         /// <summary>

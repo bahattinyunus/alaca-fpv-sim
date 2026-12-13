@@ -156,6 +156,33 @@ namespace Alaca.TacticalAI.StateMachines
             {
                 attachedRadar.enabled = false;
             }
+
+            SpawnDestroyedSmokePlume();
+        }
+
+        private void SpawnDestroyedSmokePlume()
+        {
+            var smokeObj = new GameObject("DestroyedVehicleSmoke");
+            smokeObj.transform.SetParent(transform, false);
+            smokeObj.transform.localPosition = new Vector3(0f, 1.7f, -1.5f);
+
+            var ps = smokeObj.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.8f, 3.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.0f, 2.4f);
+            main.startColor = new Color(0.12f, 0.12f, 0.12f, 0.72f);
+
+            var emission = ps.emission;
+            emission.rateOverTime = 14f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 18f;
+            shape.radius = 0.6f;
+
+            ps.Play();
         }
 
         private void HandleTargetDetected(Transform threat) => DetectedThreat = threat;

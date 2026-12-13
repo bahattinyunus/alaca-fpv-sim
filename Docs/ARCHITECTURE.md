@@ -6,10 +6,12 @@ Proje, 4 ayrı `.asmdef` (*Assembly Definition*) sınırıyla ayrılmıştır:
 
 | Assembly | Bağımlılıklar | Sorumluluk |
 | :--- | :--- | :--- |
-| `Alaca.Core` | `Unity.InputSystem` | Ortak arayüzler (`IDamageable`, `IJammerSource`, `IThermalSignature`), `ScriptableObject` olay kanalları, `InputReaderSO`, `JammerRegistry`, 50 Hz `TelemetryLogger` |
-| `Alaca.FlightPhysics` | `Alaca.Core` | 6-DOF `DroneFlightController`, `PIDController`, `FlightModeManager`, `MotorMixer`, `BatterySimulator`, `Aerodynamics`, `DroneProfileSO`, `PIDPresetSO` |
+| `Alaca.Core` | `Unity.InputSystem` | Ortak arayüzler (`IDamageable`, `IJammerSource`, `IThermalSignature`, `IWindField`), `ScriptableObject` olay kanalları, `InputReaderSO`, `JammerRegistry`, `EnvironmentRegistry`, `WindZoneField`, `WeatherOperationsController`, 50 Hz `TelemetryLogger` |
+| `Alaca.FlightPhysics` | `Alaca.Core` | 6-DOF `DroneFlightController`, `PIDController`, `FlightModeManager`, `MotorMixer`, `BatterySimulator`, `Aerodynamics` (rüzgar + türbülans), `PropellerVisualController`, `DroneProfileSO`, `PIDPresetSO` |
 | `Alaca.SensorsAndHUD` | `Alaca.Core`, URP, TextMeshPro | `ThermalURP.shader`, `AnalogStatic.shader`, `SensorPostProcessFeature`, `CameraSensorController`, `TelemetryBinder`, `FPV_OSDController` |
 | `Alaca.TacticalAI` | `Alaca.Core` | `AIStateMachine` (`Patrol`/`Evade`/`Engage`), `ConvoyVehicleAI`, `JammerEmitter`, `RadarSensor`, `WarheadController` |
+| `Alaca.Editor` | Tüm modüller + URP + AI Nav | Tek tıkla proje/sahne/prefab/URP/NavMesh kurucu (`AlacaProjectBuilder`) |
+| `Alaca.Tests.EditMode` | Tüm modüller + NUnit | PID, MotorMixer, BatterySimulator, Aerodynamics/Wind, JammerRegistry ve Warhead hasar birim testleri |
 
 > **Kesin Kural:** `FlightPhysics`, `SensorsAndHUD` ve `TacticalAI` birbirini **asla** doğrudan referans almaz. Tüm çapraz iletişim `Alaca.Core` olay kanalları ve `JammerRegistry` üzerinden yürür.
 
@@ -17,7 +19,14 @@ Proje, 4 ayrı `.asmdef` (*Assembly Definition*) sınırıyla ayrılmıştır:
 
 ## 2. Unity Editor Kurulum Adımları (`Main_TacticalRange.unity`)
 
-Projeyi Unity 6 LTS (`6000.0.x`) ile açtıktan sonra ilk uçuş sahnesini kurmak için:
+### Otomatik Kurulum (Önerilen)
+Projeyi Unity 6 LTS (`6000.0.x+`) ile açtıktan sonra üst menüden:
+- **Alaca > Build Complete Project (Assets + Prefabs + Scene)**
+
+komutunu çalıştırın. `AlacaProjectBuilder` otomatik olarak URP Pipeline + `SensorPostProcessFeature`, tüm `ScriptableObject` kanalları ve 3 drone profili (`5-inch`, `7-inch`, `10-inch`), materyaller, prefablar, `NavMeshSurface` ve `Assets/_Project/Scenes/Main_TacticalRange.unity` sahnesini oluşturur.
+
+### Manuel Kurulum Referansı
+Projeyi elle kurmak isterseniz:
 
 1. **ScriptableObject Varlıklarını Oluştur (`Assets/_Project/ScriptableObjects/`):**
    - `Create > Alaca > Input > Input Reader` -> `AlacaControls.inputactions` dosyasını bağla.

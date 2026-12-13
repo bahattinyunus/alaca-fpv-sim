@@ -18,6 +18,10 @@ namespace Alaca.TacticalAI.Combat
         [SerializeField] private LayerMask damageableLayerMask = ~0;
         [SerializeField] private bool destroyOnDetonate = false;
 
+        [Header("Audio & Visual Feedback")]
+        [SerializeField] private AudioClip detonationClip;
+        [SerializeField] private bool spawnDetonationVfx = true;
+
         private bool _hasDetonated;
         private readonly Collider[] _aoeBuffer = new Collider[24];
 
@@ -103,10 +107,46 @@ namespace Alaca.TacticalAI.Combat
                 });
             }
 
+            if (detonationClip != null)
+            {
+                AudioSource.PlayClipAtPoint(detonationClip, point, 1f);
+            }
+
+            if (spawnDetonationVfx)
+            {
+                SpawnExplosionVfx(point);
+            }
+
             if (destroyOnDetonate)
             {
                 Destroy(gameObject);
             }
+        }
+
+        private static void SpawnExplosionVfx(Vector3 point)
+        {
+            var vfxObj = new GameObject("WarheadDetonationVFX");
+            vfxObj.transform.position = point;
+            var ps = vfxObj.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.duration = 0.6f;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 1.1f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(6f, 22f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.6f, 2.2f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.1f, 0.95f), new Color(0.25f, 0.22f, 0.2f, 0.85f));
+            main.gravityModifier = 0.35f;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 45) });
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.6f;
+
+            ps.Play();
+            Destroy(vfxObj, 2.5f);
         }
     }
 }

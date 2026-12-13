@@ -78,6 +78,12 @@
                     "type": "Button",
                     "id": "a1b2c3d4-0002-4000-8000-000000000011",
                     "expectedControlType": "Button"
+                },
+                {
+                    "name": "CycleWeather",
+                    "type": "Button",
+                    "id": "a1b2c3d4-0002-4000-8000-000000000012",
+                    "expectedControlType": "Button"
                 }
             ],
             "bindings": [
@@ -248,6 +254,12 @@
                     "id": "b1000000-0000-4000-8000-000000000026",
                     "path": "<Gamepad>/start",
                     "action": "ResetDrone"
+                },
+                {
+                    "name": "",
+                    "id": "b1000000-0000-4000-8000-000000000027",
+                    "path": "<Keyboard>/f",
+                    "action": "CycleWeather"
                 }
             ]
         }

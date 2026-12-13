@@ -57,6 +57,7 @@ namespace Alaca.FlightPhysics.Controllers
         public bool IsArmed => _isArmed;
         public FlightMode CurrentFlightMode => _modeManager.CurrentMode;
         public EWStatusData CurrentEWStatus => _currentEW;
+        public float[] MotorOutputs => _motorMixer.MotorOutputs;
 
         private void Awake()
         {
@@ -179,10 +180,13 @@ namespace Alaca.FlightPhysics.Controllers
             float rollTorque = ((m[2] + m[3]) - (m[0] + m[1])) * maxMotorThrust * arm;
             float yawTorque = ((m[1] + m[3]) - (m[0] + m[2])) * maxMotorThrust * droneProfile.YawTorqueFactor;
 
-            Vector3 propwash = _aerodynamics.ComputePropwashTorque(transform, _rb.linearVelocity, throttle, droneProfile, Time.time);
-            _rb.AddRelativeTorque(new Vector3(pitchTorque, yawTorque, rollTorque) + propwash, ForceMode.Force);
+            Vector3 windVelocity = EnvironmentRegistry.SampleAggregateWind(transform.position, Time.time);
 
-            Vector3 drag = _aerodynamics.ComputeDragForce(transform, _rb.linearVelocity, droneProfile);
+            Vector3 propwash = _aerodynamics.ComputePropwashTorque(transform, _rb.linearVelocity - windVelocity, throttle, droneProfile, Time.time);
+            Vector3 windTorque = _aerodynamics.ComputeWindTurbulenceTorque(windVelocity, droneProfile, Time.time);
+            _rb.AddRelativeTorque(new Vector3(pitchTorque, yawTorque, rollTorque) + propwash + windTorque, ForceMode.Force);
+
+            Vector3 drag = _aerodynamics.ComputeDragForce(transform, _rb.linearVelocity, droneProfile, windVelocity);
             _rb.AddForce(drag, ForceMode.Force);
         }
 
